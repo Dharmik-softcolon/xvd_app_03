@@ -564,21 +564,55 @@ const AdOnboardingScreen = ({ navigation, route }: Props) => {
           paddingTop: insets.top,
         },
       ]}>
-      {/* Top Bar: Thin Red Progress Line */}
+      {/* Top Bar: Gradient Progress Line + Step Counter */}
       {!isLauncherStep && (
         <Animated.View entering={FadeInUp.duration(400)} style={styles.topBar}>
-          {/* Progress Bar Track */}
+          <View style={styles.progressHeaderRow}>
+            <Text style={[styles.progressLabel, { color: theme.textSecondary }]}>
+              SETUP
+            </Text>
+            <View
+              style={[
+                styles.stepCounterPill,
+                {
+                  backgroundColor: isDarkMode
+                    ? 'rgba(56, 189, 248, 0.12)'
+                    : 'rgba(37, 99, 235, 0.08)',
+                  borderColor: isDarkMode
+                    ? 'rgba(56, 189, 248, 0.25)'
+                    : 'rgba(37, 99, 235, 0.18)',
+                },
+              ]}>
+              <Text
+                style={[
+                  styles.stepCounterText,
+                  { color: isDarkMode ? '#7DD3FC' : '#1D4ED8' },
+                ]}>
+                {step + 1} / {TOTAL_STEPS}
+              </Text>
+            </View>
+          </View>
           <View
             style={[
               styles.progressTrack,
-              { backgroundColor: isDarkMode ? '#232332' : '#E2E8F0' },
+              { backgroundColor: isDarkMode ? '#1E293B' : '#E2E8F0' },
             ]}>
             <View
               style={[
                 styles.progressFill,
                 { width: `${Math.round(progressRatio * 100)}%` },
-              ]}
-            />
+              ]}>
+              <Svg width="100%" height="100%" preserveAspectRatio="none">
+                <Defs>
+                  <LinearGradient id="progGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                    <Stop offset="0%" stopColor="#06B6D4" />
+                    <Stop offset="50%" stopColor="#2563EB" />
+                    <Stop offset="100%" stopColor="#9333EA" />
+                  </LinearGradient>
+                </Defs>
+                <Rect width="100%" height="100%" rx={3} ry={3} fill="url(#progGrad)" />
+              </Svg>
+            </View>
           </View>
         </Animated.View>
       )}
@@ -626,16 +660,18 @@ const AdOnboardingScreen = ({ navigation, route }: Props) => {
               <Svg width="100%" height="100%" preserveAspectRatio="none">
                 <Defs>
                   <LinearGradient id="btnGrad" x1="0%" y1="0%" x2="100%" y2="0%">
-                    <Stop offset="0%" stopColor="#0284C7" />
-                    <Stop offset="50%" stopColor="#0EA5E9" />
-                    <Stop offset="100%" stopColor="#06B6D4" />
+                    <Stop offset="0%" stopColor="#06B6D4" />
+                    <Stop offset="48%" stopColor="#2563EB" />
+                    <Stop offset="100%" stopColor="#9333EA" />
                   </LinearGradient>
                 </Defs>
                 <Rect width="100%" height="100%" rx={18} ry={18} fill="url(#btnGrad)" />
               </Svg>
             </View>
 
-            <Text style={styles.continueBtnText}>CONTINUE</Text>
+            <Text style={styles.continueBtnText}>
+              {step === TOTAL_STEPS - 1 ? 'GET STARTED' : 'CONTINUE'}
+            </Text>
           </TouchableOpacity>
 
           {hintText && (
@@ -656,23 +692,45 @@ const styles = StyleSheet.create({
   topBar: {
     paddingHorizontal: spacing.lg,
     paddingTop: spacing.sm,
-    paddingBottom: spacing.sm,
+    paddingBottom: spacing.xs,
+    gap: 8,
+  },
+  progressHeaderRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+  progressLabel: {
+    fontSize: 11,
+    fontWeight: '700',
+    letterSpacing: 1.2,
+  },
+  stepCounterPill: {
+    paddingHorizontal: 10,
+    paddingVertical: 3,
+    borderRadius: 999,
+    borderWidth: 1,
+  },
+  stepCounterText: {
+    fontSize: 11,
+    fontWeight: '800',
+    letterSpacing: 0.4,
   },
   topBannerContainer: {
     paddingHorizontal: spacing.lg,
-    paddingTop: 2,
+    paddingTop: 4,
     paddingBottom: 6,
   },
   progressTrack: {
     width: '100%',
-    height: 4,
-    borderRadius: 2,
+    height: 6,
+    borderRadius: 3,
     overflow: 'hidden',
   },
   progressFill: {
     height: '100%',
-    backgroundColor: '#0284C7',
-    borderRadius: 2,
+    borderRadius: 3,
+    overflow: 'hidden',
   },
   contentContainer: {
     flex: 1,

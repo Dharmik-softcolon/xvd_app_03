@@ -6,14 +6,15 @@ import {
   FlatList,
   TouchableOpacity,
   ListRenderItem,
+  Platform,
 } from 'react-native';
-import Animated, { FadeInUp, FadeInRight } from 'react-native-reanimated';
+import Animated, { FadeInRight } from 'react-native-reanimated';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 import { useTheme } from '../../../theme/useTheme';
 import { spacing } from '../../../theme';
 import { LANGUAGES, type Language } from '../data/languages';
 import { COUNTRIES } from '../data/countries';
-
+import StepHeader from '../components/StepHeader';
 
 interface LanguageStepProps {
   selectedCountry: string | null;
@@ -21,16 +22,17 @@ interface LanguageStepProps {
   onSelect: (languageName: string) => void;
 }
 
-const ITEM_HEIGHT = 72;
+type DataItem =
+  | { type: 'header'; label: string; isSuggested?: boolean }
+  | { type: 'item'; lang: Language; isSuggested?: boolean };
 
 const LanguageStep = ({
   selectedCountry,
   selectedLanguage,
   onSelect,
 }: LanguageStepProps) => {
-  const { colors: theme } = useTheme();
+  const { colors: theme, isDarkMode } = useTheme();
 
-  // Derive suggested languages from selected country
   const suggestedNames = useMemo(() => {
     if (!selectedCountry) return [];
     const country = COUNTRIES.find(c => c.name === selectedCountry);
@@ -47,140 +49,162 @@ const LanguageStep = ({
     [suggestedNames],
   );
 
-  // Combine: suggested first, then rest
-  const data = useMemo(
+  const data: DataItem[] = useMemo(
     () => [
       ...(suggested.length > 0
-        ? [{ type: 'header' as const, label: '⭐ Suggested for you' }]
+        ? [{ type: 'header' as const, label: 'RECOMMENDED FOR YOU', isSuggested: true }]
         : []),
-      ...suggested.map(l => ({ type: 'item' as const, lang: l })),
+      ...suggested.map(l => ({ type: 'item' as const, lang: l, isSuggested: true })),
       ...(others.length > 0
-        ? [{ type: 'header' as const, label: 'All Languages' }]
+        ? [{ type: 'header' as const, label: 'ALL LANGUAGES' }]
         : []),
       ...others.map(l => ({ type: 'item' as const, lang: l })),
     ],
     [suggested, others],
   );
 
-  type DataItem =
-    | { type: 'header'; label: string }
-    | { type: 'item'; lang: Language };
-
   const renderItem: ListRenderItem<DataItem> = useCallback(
     ({ item, index }) => {
       if (item.type === 'header') {
         return (
-          <Text
-            style={[
-              styles.sectionHeader,
-              {
-                color: theme.textSecondary,
-                borderBottomColor: theme.border,
-              },
-            ]}>
-            {item.label}
-          </Text>
+          <View style={styles.sectionHeaderRow}>
+            {item.isSuggested && (
+              <Icon name="star-four-points" size={12} color="#38BDF8" />
+            )}
+            <Text
+              style={[
+                styles.sectionHeader,
+                { color: item.isSuggested ? '#38BDF8' : theme.textSecondary },
+              ]}>
+              {item.label}
+            </Text>
+          </View>
         );
       }
 
-      const { lang } = item;
+      const { lang, isSuggested } = item;
       const isSelected = selectedLanguage === lang.name;
+
       return (
-        <Animated.View entering={FadeInRight.delay(index * 15).duration(300)}>
+        <Animated.View entering={FadeInRight.delay(Math.min(index, 10) * 18).duration(260)}>
           <TouchableOpacity
-            activeOpacity={0.75}
+            activeOpacity={0.78}
             onPress={() => onSelect(lang.name)}
             style={[
-              styles.langItem,
+              styles.langCard,
               {
                 backgroundColor: isSelected
-                  ? theme.primary + '18'
-                  : theme.surface,
-                borderColor: isSelected ? theme.primary : theme.border,
+                  ? isDarkMode
+                    ? 'rgba(139, 92, 246, 0.2)'
+                    : 'rgba(124, 58, 237, 0.08)'
+                  : isDarkMode
+                  ? '#111827'
+                  : '#FFFFFF',
+                borderColor: isSelected
+                  ? '#8B5CF6'
+                  : isSuggested
+                  ? isDarkMode
+                    ? 'rgba(56, 189, 248, 0.35)'
+                    : 'rgba(37, 99, 235, 0.25)'
+                  : isDarkMode
+                  ? '#1F2937'
+                  : '#E2E8F0',
+                ...Platform.select({
+                  android: { elevation: isSelected ? 4 : isDarkMode ? 0 : 1 },
+                  ios: {
+                    shadowColor: isSelected ? '#8B5CF6' : '#000',
+                    shadowOffset: { width: 0, height: isSelected ? 3 : 1 },
+                    shadowOpacity: isSelected ? 0.28 : isDarkMode ? 0 : 0.05,
+                    shadowRadius: isSelected ? 8 : 3,
+                  },
+                }),
               },
             ]}>
-            <Icon name="translate" size={20} color={isSelected ? theme.primary : theme.textSecondary} />
+            <View
+              style={[
+                styles.scriptBadge,
+                {
+                  backgroundColor: isSelected
+                    ? '#7C3AED'
+                    : isDarkMode
+                    ? 'rgba(139, 92, 246, 0.16)'
+                    : 'rgba(124, 58, 237, 0.08)',
+                },
+              ]}>
+              <Text
+                style={[
+                  styles.scriptGlyph,
+                  { color: isSelected ? '#FFFFFF' : isDarkMode ? '#C4B5FD' : '#6D28D9' },
+                ]}>
+                {lang.nativeName.slice(0, 2)}
+              </Text>
+            </View>
+
             <View style={styles.langText}>
               <Text
                 style={[
                   styles.langName,
-                  { color: isSelected ? theme.primary : theme.text },
+                  {
+                    color: isSelected
+                      ? isDarkMode
+                        ? '#FFFFFF'
+                        : '#6D28D9'
+                      : theme.text,
+                    fontWeight: isSelected ? '700' : '600',
+                  },
                 ]}>
                 {lang.name}
               </Text>
-              <Text
-                style={[styles.nativeName, { color: theme.textSecondary }]}>
+              <Text style={[styles.nativeName, { color: theme.textSecondary }]}>
                 {lang.nativeName}
               </Text>
             </View>
-            {isSelected && (
-              <View
-                style={[
-                  styles.checkBadge,
-                  { backgroundColor: theme.primary },
-                ]}>
-                <Icon name="check" size={12} color="#FFF" />
-              </View>
-            )}
+
+            <View
+              style={[
+                styles.checkOuter,
+                {
+                  backgroundColor: isSelected ? '#7C3AED' : 'transparent',
+                  borderColor: isSelected
+                    ? '#A78BFA'
+                    : isDarkMode
+                    ? '#334155'
+                    : '#CBD5E1',
+                },
+              ]}>
+              {isSelected && <Icon name="check" size={14} color="#FFFFFF" />}
+            </View>
           </TouchableOpacity>
         </Animated.View>
       );
     },
-    [selectedLanguage, onSelect, theme],
+    [selectedLanguage, onSelect, theme, isDarkMode],
   );
 
   const keyExtractor = useCallback(
     (item: DataItem, index: number) =>
-      item.type === 'header' ? `header-${index}` : item.lang.code,
-    [],
-  );
-
-  const getItemLayout = useCallback(
-    (_: ArrayLike<DataItem> | null | undefined, index: number) => ({
-      length: ITEM_HEIGHT,
-      offset: ITEM_HEIGHT * index,
-      index,
-    }),
+      item.type === 'header' ? `hdr-${item.label}-${index}` : item.lang.code,
     [],
   );
 
   return (
     <View style={styles.container}>
-      {/* Header */}
-      <Animated.View
-        entering={FadeInUp.duration(500)}
-        style={styles.headerContainer}>
-        <View
-          style={[
-            styles.iconCircle,
-            { backgroundColor: theme.primary + '18' },
-          ]}>
-          <Icon name="translate" size={36} color={theme.primary} />
-        </View>
-        <Text style={[styles.title, { color: theme.text }]}>
-          Choose your language
-        </Text>
-        <Text style={[styles.subtitle, { color: theme.textSecondary }]}>
-          We'll use this to show content in your language
-        </Text>
-      </Animated.View>
+      <StepHeader
+        badge="LANGUAGE"
+        icon="translate"
+        title="Choose your language"
+        subtitle="Personalize menus, video detection tips, and download labels."
+        accentStart="#38BDF8"
+        accentEnd="#9333EA"
+      />
 
-      {/* Language List */}
-      <Animated.View
-        entering={FadeInUp.delay(120).duration(500)}
-        style={styles.listContainer}>
-        <FlatList
-          data={data}
-          renderItem={renderItem}
-          keyExtractor={keyExtractor}
-          showsVerticalScrollIndicator={false}
-          contentContainerStyle={styles.listContent}
-          keyboardShouldPersistTaps="handled"
-        />
-      </Animated.View>
-
-      
-      
+      <FlatList
+        data={data}
+        keyExtractor={keyExtractor}
+        renderItem={renderItem}
+        showsVerticalScrollIndicator={false}
+        contentContainerStyle={styles.listContent}
+      />
     </View>
   );
 };
@@ -188,66 +212,45 @@ const LanguageStep = ({
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-  },
-  headerContainer: {
-    alignItems: 'center',
     paddingHorizontal: spacing.lg,
-    paddingTop: spacing.lg,
-    paddingBottom: spacing.md,
-  },
-  iconCircle: {
-    width: 72,
-    height: 72,
-    borderRadius: 36,
-    justifyContent: 'center',
-    alignItems: 'center',
-    marginBottom: spacing.md,
-  },
-  headerEmoji: {
-    fontSize: 36,
-  },
-  title: {
-    fontSize: 24,
-    fontWeight: '800',
-    letterSpacing: -0.5,
-    textAlign: 'center',
-    marginBottom: 8,
-  },
-  subtitle: {
-    fontSize: 14,
-    fontWeight: '500',
-    textAlign: 'center',
-    lineHeight: 20,
-  },
-  listContainer: {
-    flex: 1,
-    paddingHorizontal: spacing.lg,
+    paddingTop: spacing.md,
   },
   listContent: {
     paddingBottom: spacing.xl,
+    gap: 9,
+  },
+  sectionHeaderRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
     gap: 6,
+    marginTop: 8,
+    marginBottom: 2,
+    paddingHorizontal: 2,
   },
   sectionHeader: {
     fontSize: 11,
-    fontWeight: '700',
-    letterSpacing: 0.8,
-    textTransform: 'uppercase',
-    paddingVertical: spacing.sm,
-    marginTop: spacing.sm,
-    borderBottomWidth: 1,
-    marginBottom: 4,
+    fontWeight: '800',
+    letterSpacing: 1,
   },
-  langItem: {
+  langCard: {
     flexDirection: 'row',
     alignItems: 'center',
-    height: ITEM_HEIGHT,
-    paddingHorizontal: spacing.md,
-    borderRadius: 14,
-    borderWidth: 1,
+    paddingHorizontal: 12,
+    paddingVertical: 11,
+    borderRadius: 16,
+    borderWidth: 1.5,
     gap: 12,
   },
-  flag: {
-    fontSize: 26,
+  scriptBadge: {
+    width: 44,
+    height: 44,
+    borderRadius: 13,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  scriptGlyph: {
+    fontSize: 15,
+    fontWeight: '800',
   },
   langText: {
     flex: 1,
@@ -255,18 +258,18 @@ const styles = StyleSheet.create({
   },
   langName: {
     fontSize: 15,
-    fontWeight: '600',
   },
   nativeName: {
-    fontSize: 13,
-    fontWeight: '400',
+    fontSize: 12,
+    fontWeight: '500',
   },
-  checkBadge: {
-    width: 22,
-    height: 22,
-    borderRadius: 11,
-    justifyContent: 'center',
+  checkOuter: {
+    width: 24,
+    height: 24,
+    borderRadius: 12,
+    borderWidth: 1.8,
     alignItems: 'center',
+    justifyContent: 'center',
   },
 });
 

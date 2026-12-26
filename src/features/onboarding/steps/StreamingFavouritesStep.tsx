@@ -1,10 +1,23 @@
 import React from 'react';
-import { View, Text, StyleSheet, TouchableOpacity, ScrollView, Dimensions, Platform } from 'react-native';
+import {
+  View,
+  Text,
+  StyleSheet,
+  TouchableOpacity,
+  ScrollView,
+  Dimensions,
+  Platform,
+} from 'react-native';
+import Animated, { FadeInUp } from 'react-native-reanimated';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 import { useTheme } from '../../../theme/useTheme';
 import { spacing } from '../../../theme';
+import StepHeader from '../components/StepHeader';
 
 const { width: SCREEN_WIDTH } = Dimensions.get('window');
+const CARD_GAP = 12;
+const CARD_WIDTH = (SCREEN_WIDTH - spacing.lg * 2 - CARD_GAP) / 2;
+const MAX_SELECT = 3;
 
 interface Props {
   selectedStreaming: string[];
@@ -12,134 +25,143 @@ interface Props {
 }
 
 const STREAMING_SERVICES = [
-  {
-    id: 'Hotstar',
-    label: 'Hotstar',
-    icon: 'television-play',
-    iconBg: '#1E3A8A',
-    iconColor: '#60A5FA',
-  },
-  {
-    id: 'Prime Video',
-    label: 'Prime Video',
-    icon: 'play',
-    iconBg: '#0369A1',
-    iconColor: '#38BDF8',
-  },
-  {
-    id: 'SonyLIV',
-    label: 'SonyLIV',
-    icon: 'television-ambient-light',
-    iconBg: '#4C1D95',
-    iconColor: '#C084FC',
-  },
-  {
-    id: 'JioCinema',
-    label: 'JioCinema',
-    icon: 'filmstrip',
-    iconBg: '#881337',
-    iconColor: '#FB7185',
-  },
-  {
-    id: 'Apple TV+',
-    label: 'Apple TV+',
-    icon: 'apple',
-    iconBg: '#374151',
-    iconColor: '#E5E7EB',
-  },
-  {
-    id: 'Netflix',
-    label: 'Netflix',
-    icon: 'movie-open',
-    iconBg: '#DC2626',
-    iconColor: '#FFFFFF',
-  },
+  { id: 'Hotstar', label: 'Hotstar', icon: 'television-play', color: '#3B82F6', darkBg: '#172554' },
+  { id: 'Prime Video', label: 'Prime Video', icon: 'play', color: '#06B6D4', darkBg: '#083344' },
+  { id: 'SonyLIV', label: 'SonyLIV', icon: 'television-ambient-light', color: '#A855F7', darkBg: '#3B0764' },
+  { id: 'JioCinema', label: 'JioCinema', icon: 'filmstrip', color: '#EC4899', darkBg: '#500724' },
+  { id: 'Apple TV+', label: 'Apple TV+', icon: 'apple', color: '#94A3B8', darkBg: '#1E293B' },
+  { id: 'Netflix', label: 'Netflix', icon: 'movie-open', color: '#EF4444', darkBg: '#450A0A' },
 ];
 
 const StreamingFavouritesStep = ({ selectedStreaming, onToggle }: Props) => {
   const { colors: theme, isDarkMode } = useTheme();
+  const ratio = Math.min(selectedStreaming.length / MAX_SELECT, 1);
 
   return (
     <ScrollView
       style={styles.scrollView}
       contentContainerStyle={styles.container}
       showsVerticalScrollIndicator={false}>
-      {/* Title & Subtitle */}
-      <Text style={[styles.title, { color: theme.text }]}>Streaming Favourites</Text>
-      <Text style={[styles.subtitle, { color: theme.textSecondary }]}>
-        Which services do you watch most? (up to 3)
-      </Text>
+      <StepHeader
+        badge="STREAMING"
+        icon="play-box-multiple-outline"
+        title="Streaming Favourites"
+        subtitle="Which services do you watch most? Pick up to 3."
+        accentStart="#2563EB"
+        accentEnd="#9333EA"
+      />
 
-      {/* Selected Counter */}
-      <Text style={styles.counterText}>
-        {selectedStreaming.length}/3 selected
-      </Text>
+      {/* Counter Progress Bar */}
+      <View
+        style={[
+          styles.counterCard,
+          {
+            backgroundColor: isDarkMode ? '#111827' : '#FFFFFF',
+            borderColor: isDarkMode ? '#1F2937' : '#E2E8F0',
+          },
+        ]}>
+        <View style={styles.counterTop}>
+          <Text style={[styles.counterLabel, { color: theme.textSecondary }]}>
+            Favourite services
+          </Text>
+          <Text style={styles.counterText}>
+            {selectedStreaming.length} / {MAX_SELECT}
+          </Text>
+        </View>
+        <View
+          style={[
+            styles.counterTrack,
+            { backgroundColor: isDarkMode ? '#1E293B' : '#E2E8F0' },
+          ]}>
+          <View style={[styles.counterFill, { width: `${ratio * 100}%` }]} />
+        </View>
+      </View>
 
       {/* 2x3 Grid */}
       <View style={styles.grid}>
-        {STREAMING_SERVICES.map(service => {
+        {STREAMING_SERVICES.map((service, index) => {
           const isSelected = selectedStreaming.includes(service.id);
           return (
-            <TouchableOpacity
+            <Animated.View
               key={service.id}
-              activeOpacity={0.8}
-              onPress={() => onToggle(service.id)}
-              style={[
-                styles.card,
-                {
-                  borderColor: isSelected
-                    ? '#0284C7'
-                    : isDarkMode
-                    ? '#1E293B'
-                    : '#E2E8F0',
-                  backgroundColor: isSelected
-                    ? isDarkMode
-                      ? 'rgba(56, 189, 248, 0.14)'
-                      : 'rgba(2, 132, 199, 0.08)'
-                    : isDarkMode
-                    ? '#131C31'
-                    : '#FFFFFF',
-                  ...Platform.select({
-                    android: { elevation: isSelected ? 4 : isDarkMode ? 0 : 2 },
-                    ios: {
-                      shadowColor: isSelected ? '#0284C7' : '#000000',
-                      shadowOffset: { width: 0, height: 2 },
-                      shadowOpacity: isSelected ? 0.35 : isDarkMode ? 0 : 0.08,
-                      shadowRadius: isSelected ? 10 : 4,
-                    },
-                  }),
-                },
-              ]}>
-              {/* Radio Indicator */}
-              <View style={styles.radioWrapper}>
-                {isSelected ? (
-                  <View style={styles.dotFilled} />
-                ) : (
+              entering={FadeInUp.delay(index * 50).duration(300)}>
+              <TouchableOpacity
+                activeOpacity={0.82}
+                onPress={() => onToggle(service.id)}
+                style={[
+                  styles.card,
+                  {
+                    width: CARD_WIDTH,
+                    backgroundColor: isSelected
+                      ? isDarkMode
+                        ? `${service.color}28`
+                        : `${service.color}12`
+                      : isDarkMode
+                      ? '#111827'
+                      : '#FFFFFF',
+                    borderColor: isSelected
+                      ? service.color
+                      : isDarkMode
+                      ? '#1F2937'
+                      : '#E2E8F0',
+                    ...Platform.select({
+                      android: { elevation: isSelected ? 6 : isDarkMode ? 0 : 1 },
+                      ios: {
+                        shadowColor: isSelected ? service.color : '#000',
+                        shadowOffset: { width: 0, height: isSelected ? 5 : 1 },
+                        shadowOpacity: isSelected ? 0.3 : isDarkMode ? 0 : 0.06,
+                        shadowRadius: isSelected ? 10 : 4,
+                      },
+                    }),
+                  },
+                ]}>
+                <View style={styles.topRow}>
                   <View
                     style={[
-                      styles.dotOutline,
-                      { borderColor: isDarkMode ? '#374151' : '#CBD5E1' },
-                    ]}
-                  />
-                )}
-              </View>
+                      styles.iconTile,
+                      {
+                        backgroundColor: isSelected
+                          ? service.color
+                          : isDarkMode
+                          ? service.darkBg
+                          : `${service.color}16`,
+                      },
+                    ]}>
+                    <Icon
+                      name={service.icon}
+                      size={24}
+                      color={isSelected ? '#FFFFFF' : service.color}
+                    />
+                  </View>
+                  <View
+                    style={[
+                      styles.checkOuter,
+                      {
+                        backgroundColor: isSelected ? service.color : 'transparent',
+                        borderColor: isSelected
+                          ? service.color
+                          : isDarkMode
+                          ? '#334155'
+                          : '#CBD5E1',
+                      },
+                    ]}>
+                    {isSelected && <Icon name="check" size={13} color="#FFFFFF" />}
+                  </View>
+                </View>
 
-              {/* Icon Container */}
-              <View style={[styles.iconBox, { backgroundColor: service.iconBg }]}>
-                <Icon name={service.icon} size={28} color={service.iconColor} />
-              </View>
-
-              {/* Label */}
-              <Text style={[styles.label, { color: theme.text }]}>{service.label}</Text>
-            </TouchableOpacity>
+                <Text
+                  style={[styles.cardLabel, { color: theme.text }]}
+                  numberOfLines={1}>
+                  {service.label}
+                </Text>
+              </TouchableOpacity>
+            </Animated.View>
           );
         })}
       </View>
     </ScrollView>
   );
 };
-
-const cardWidth = (SCREEN_WIDTH - spacing.lg * 2 - 14) / 2;
 
 const styles = StyleSheet.create({
   scrollView: {
@@ -148,69 +170,74 @@ const styles = StyleSheet.create({
   container: {
     paddingHorizontal: spacing.lg,
     paddingTop: spacing.md,
-    paddingBottom: spacing.xxl,
+    paddingBottom: spacing.xl,
   },
-  title: {
-    fontSize: 26,
-    fontWeight: '800',
-    letterSpacing: -0.3,
-    marginBottom: 8,
+  counterCard: {
+    borderRadius: 16,
+    borderWidth: 1,
+    padding: 12,
+    marginBottom: spacing.md,
+    gap: 8,
   },
-  subtitle: {
-    fontSize: 14,
-    lineHeight: 20,
-    marginBottom: 10,
+  counterTop: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+  },
+  counterLabel: {
+    fontSize: 12,
+    fontWeight: '600',
   },
   counterText: {
-    fontSize: 14,
-    fontWeight: '700',
-    color: '#0284C7',
-    marginBottom: 20,
+    fontSize: 12.5,
+    fontWeight: '800',
+    color: '#A855F7',
+  },
+  counterTrack: {
+    height: 6,
+    borderRadius: 3,
+    overflow: 'hidden',
+  },
+  counterFill: {
+    height: '100%',
+    borderRadius: 3,
+    backgroundColor: '#9333EA',
   },
   grid: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    gap: 14,
-    marginBottom: 20,
+    gap: CARD_GAP,
   },
   card: {
-    width: cardWidth,
-    height: 154,
     borderRadius: 20,
-    borderWidth: 1.5,
+    borderWidth: 1.8,
     padding: 14,
+  },
+  topRow: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    justifyContent: 'space-between',
+    marginBottom: 14,
+  },
+  iconTile: {
+    width: 48,
+    height: 48,
+    borderRadius: 15,
     alignItems: 'center',
     justifyContent: 'center',
-    position: 'relative',
   },
-  radioWrapper: {
-    position: 'absolute',
-    top: 14,
-    right: 14,
-  },
-  dotFilled: {
-    width: 14,
-    height: 14,
-    borderRadius: 7,
-    backgroundColor: '#0284C7',
-  },
-  dotOutline: {
-    width: 16,
-    height: 16,
-    borderRadius: 8,
-    borderWidth: 1.5,
-  },
-  iconBox: {
-    width: 58,
-    height: 58,
-    borderRadius: 16,
+  checkOuter: {
+    width: 22,
+    height: 22,
+    borderRadius: 11,
+    borderWidth: 1.8,
     alignItems: 'center',
     justifyContent: 'center',
-    marginBottom: 12,
   },
-  label: {
+  cardLabel: {
     fontSize: 15,
-    fontWeight: '700',
+    fontWeight: '800',
+    letterSpacing: -0.2,
   },
 });
 

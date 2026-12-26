@@ -1,9 +1,22 @@
 import React from 'react';
-import { View, Text, StyleSheet, TouchableOpacity, ScrollView } from 'react-native';
+import {
+  View,
+  Text,
+  StyleSheet,
+  TouchableOpacity,
+  ScrollView,
+  Dimensions,
+  Platform,
+} from 'react-native';
+import Animated, { FadeInUp } from 'react-native-reanimated';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 import { useTheme } from '../../../theme/useTheme';
 import { spacing } from '../../../theme';
+import StepHeader from '../components/StepHeader';
 
+const { width: SCREEN_WIDTH } = Dimensions.get('window');
+const CARD_GAP = 12;
+const CARD_WIDTH = (SCREEN_WIDTH - spacing.lg * 2 - CARD_GAP) / 2;
 
 interface Props {
   selectedCategories: string[];
@@ -11,117 +24,172 @@ interface Props {
 }
 
 const CATEGORIES = [
-  { id: 'disney', name: 'Disney Hotstar', icon: 'download-circle', iconColor: '#1F51C6' },
-  { id: 'jio', name: 'Jio Cinema', icon: 'play-circle', iconColor: '#E6007E' },
-  { id: 'sonyliv', name: 'Sony Liv', icon: 'television-play', iconColor: '#281358' },
-  { id: 'appletv', name: 'Apple TV+', icon: 'apple', iconColor: '#000000' },
-  { id: 'netflix', name: 'Netflix', icon: 'netflix', iconColor: '#E50914' },
-  { id: 'sonysab', name: 'Sony SAB', icon: 'television-classic', iconColor: '#FF6B00' },
+  { id: 'disney', name: 'Disney Hotstar', tag: 'Movies & Sports', icon: 'download-circle', color: '#2563EB', darkBg: '#172554' },
+  { id: 'jio', name: 'Jio Cinema', tag: 'Live & Shows', icon: 'play-circle', color: '#EC4899', darkBg: '#500724' },
+  { id: 'sonyliv', name: 'Sony Liv', tag: 'Originals & TV', icon: 'television-play', color: '#8B5CF6', darkBg: '#2E1065' },
+  { id: 'appletv', name: 'Apple TV+', tag: '4K Cinema', icon: 'apple', color: '#64748B', darkBg: '#1E293B' },
+  { id: 'netflix', name: 'Netflix', tag: 'Series & Films', icon: 'netflix', color: '#EF4444', darkBg: '#450A0A' },
+  { id: 'sonysab', name: 'Sony SAB', tag: 'Family Comedy', icon: 'television-classic', color: '#F97316', darkBg: '#431407' },
 ];
 
 const WatchCategoryStep = ({ selectedCategories, onSelect }: Props) => {
-  const { colors: theme } = useTheme();
-
-  // Treat as single select for radio button behavior
+  const { colors: theme, isDarkMode } = useTheme();
   const selectedId = selectedCategories[0] || null;
 
-  const handleSelect = (id: string) => {
-    onSelect([id]);
-  };
-
   return (
-    <View style={styles.container}>
-      <Text style={[styles.title, { color: theme.text }]}>Select Watch Category</Text>
-      
-      
+    <ScrollView
+      style={styles.scroll}
+      contentContainerStyle={styles.container}
+      showsVerticalScrollIndicator={false}>
+      <StepHeader
+        badge="PLATFORMS"
+        icon="television-play"
+        title="Select Watch Category"
+        subtitle="Pick your favorite streaming style for quicker access."
+        accentStart="#2563EB"
+        accentEnd="#EC4899"
+      />
 
-      <ScrollView contentContainerStyle={styles.list}>
-        {CATEGORIES.map((cat) => {
+      <View style={styles.grid}>
+        {CATEGORIES.map((cat, index) => {
           const isSelected = selectedId === cat.id;
           return (
-            <TouchableOpacity
+            <Animated.View
               key={cat.id}
-              activeOpacity={0.8}
-              style={[
-                styles.row,
-                { 
-                  backgroundColor: isSelected ? theme.primary + '11' : theme.surface,
-                  borderTopWidth: 1,
-                  borderBottomWidth: 1,
-                  borderColor: isSelected ? theme.primary : 'transparent',
-                  borderBottomColor: isSelected ? theme.primary : theme.border,
-                },
-              ]}
-              onPress={() => handleSelect(cat.id)}>
-              <View style={styles.leftContent}>
-                <Icon name={cat.icon} size={32} color={cat.iconColor} style={styles.brandIcon} />
-                <Text style={[
-                  styles.rowText, 
-                  { color: theme.text, fontWeight: '700' }
+              entering={FadeInUp.delay(index * 55).duration(320)}>
+              <TouchableOpacity
+                activeOpacity={0.82}
+                onPress={() => onSelect([cat.id])}
+                style={[
+                  styles.card,
+                  {
+                    width: CARD_WIDTH,
+                    backgroundColor: isSelected
+                      ? isDarkMode
+                        ? `${cat.color}28`
+                        : `${cat.color}10`
+                      : isDarkMode
+                      ? '#111827'
+                      : '#FFFFFF',
+                    borderColor: isSelected
+                      ? cat.color
+                      : isDarkMode
+                      ? '#1F2937'
+                      : '#E2E8F0',
+                    ...Platform.select({
+                      android: { elevation: isSelected ? 6 : isDarkMode ? 0 : 1 },
+                      ios: {
+                        shadowColor: isSelected ? cat.color : '#000',
+                        shadowOffset: { width: 0, height: isSelected ? 5 : 1 },
+                        shadowOpacity: isSelected ? 0.32 : isDarkMode ? 0 : 0.06,
+                        shadowRadius: isSelected ? 10 : 4,
+                      },
+                    }),
+                  },
                 ]}>
+                <View style={styles.cardTop}>
+                  <View
+                    style={[
+                      styles.iconTile,
+                      {
+                        backgroundColor: isSelected
+                          ? cat.color
+                          : isDarkMode
+                          ? cat.darkBg
+                          : `${cat.color}16`,
+                      },
+                    ]}>
+                    <Icon
+                      name={cat.icon}
+                      size={26}
+                      color={isSelected ? '#FFFFFF' : cat.color}
+                    />
+                  </View>
+
+                  <View
+                    style={[
+                      styles.checkOuter,
+                      {
+                        backgroundColor: isSelected ? cat.color : 'transparent',
+                        borderColor: isSelected
+                          ? cat.color
+                          : isDarkMode
+                          ? '#334155'
+                          : '#CBD5E1',
+                      },
+                    ]}>
+                    {isSelected && <Icon name="check" size={13} color="#FFFFFF" />}
+                  </View>
+                </View>
+
+                <Text
+                  style={[styles.cardTitle, { color: theme.text }]}
+                  numberOfLines={1}>
                   {cat.name}
                 </Text>
-              </View>
-              
-              <View style={[
-                styles.radioOuter, 
-                { borderColor: isSelected ? theme.primary : theme.textSecondary }
-              ]}>
-                {isSelected && <View style={[styles.radioInner, { backgroundColor: theme.primary }]} />}
-              </View>
-            </TouchableOpacity>
+                <Text
+                  style={[styles.cardTag, { color: theme.textSecondary }]}
+                  numberOfLines={1}>
+                  {cat.tag}
+                </Text>
+              </TouchableOpacity>
+            </Animated.View>
           );
         })}
-      </ScrollView>
-    </View>
+      </View>
+    </ScrollView>
   );
 };
 
 const styles = StyleSheet.create({
-  container: {
+  scroll: {
     flex: 1,
+  },
+  container: {
     paddingHorizontal: spacing.lg,
-    paddingTop: spacing.lg,
+    paddingTop: spacing.md,
+    paddingBottom: spacing.xl,
   },
-  title: {
-    fontSize: 22,
-    fontWeight: '800',
-    marginBottom: spacing.md,
-  },
-  list: {
-    paddingBottom: spacing.xxl,
-  },
-  row: {
+  grid: {
     flexDirection: 'row',
-    alignItems: 'center',
+    flexWrap: 'wrap',
+    gap: CARD_GAP,
+  },
+  card: {
+    borderRadius: 20,
+    borderWidth: 1.8,
+    padding: 14,
+  },
+  cardTop: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
     justifyContent: 'space-between',
-    paddingVertical: 14,
-    paddingHorizontal: spacing.sm,
+    marginBottom: 14,
   },
-  leftContent: {
-    flexDirection: 'row',
+  iconTile: {
+    width: 50,
+    height: 50,
+    borderRadius: 16,
     alignItems: 'center',
-    gap: 16,
-  },
-  brandIcon: {
-    width: 32,
-    textAlign: 'center',
-  },
-  rowText: {
-    fontSize: 16,
-  },
-  radioOuter: {
-    width: 20,
-    height: 20,
-    borderRadius: 10,
-    borderWidth: 1,
     justifyContent: 'center',
-    alignItems: 'center',
   },
-  radioInner: {
-    width: 10,
-    height: 10,
-    borderRadius: 5,
+  checkOuter: {
+    width: 22,
+    height: 22,
+    borderRadius: 11,
+    borderWidth: 1.8,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  cardTitle: {
+    fontSize: 15,
+    fontWeight: '800',
+    letterSpacing: -0.2,
+    marginBottom: 2,
+  },
+  cardTag: {
+    fontSize: 12,
+    fontWeight: '500',
   },
 });
 

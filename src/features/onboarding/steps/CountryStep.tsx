@@ -7,29 +7,43 @@ import {
   FlatList,
   TouchableOpacity,
   ListRenderItem,
+  Platform,
 } from 'react-native';
-import Animated, { FadeInUp, FadeInRight } from 'react-native-reanimated';
+import Animated, { FadeInRight } from 'react-native-reanimated';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 import { useTheme } from '../../../theme/useTheme';
 import { spacing } from '../../../theme';
 import { COUNTRIES, type Country } from '../data/countries';
-
+import StepHeader from '../components/StepHeader';
 
 interface CountryStepProps {
   selectedCountry: string | null;
   onSelect: (countryName: string) => void;
 }
 
-const ITEM_HEIGHT = 64;
+const ITEM_HEIGHT = 70;
+
+const ACCENT_PALETTE = [
+  '#06B6D4',
+  '#2563EB',
+  '#7C3AED',
+  '#9333EA',
+  '#0EA5E9',
+  '#4F46E5',
+];
 
 const CountryStep = ({ selectedCountry, onSelect }: CountryStepProps) => {
-  const { colors: theme } = useTheme();
+  const { colors: theme, isDarkMode } = useTheme();
   const [searchQuery, setSearchQuery] = useState('');
 
   const filtered = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
     if (!q) return COUNTRIES;
-    return COUNTRIES.filter(c => c.name.toLowerCase().includes(q));
+    return COUNTRIES.filter(
+      c =>
+        c.name.toLowerCase().includes(q) ||
+        c.code.toLowerCase().includes(q),
+    );
   }, [searchQuery]);
 
   const getItemLayout = useCallback(
@@ -44,116 +58,169 @@ const CountryStep = ({ selectedCountry, onSelect }: CountryStepProps) => {
   const renderItem: ListRenderItem<Country> = useCallback(
     ({ item, index }) => {
       const isSelected = selectedCountry === item.name;
+      const accent = ACCENT_PALETTE[index % ACCENT_PALETTE.length];
+
       return (
-        <Animated.View entering={FadeInRight.delay(index * 20).duration(300)}>
+        <Animated.View entering={FadeInRight.delay(Math.min(index, 10) * 20).duration(260)}>
           <TouchableOpacity
-            activeOpacity={0.75}
+            activeOpacity={0.78}
             onPress={() => onSelect(item.name)}
             style={[
-              styles.countryItem,
+              styles.countryCard,
               {
                 backgroundColor: isSelected
-                  ? theme.primary + '18'
-                  : theme.surface,
-                borderColor: isSelected ? theme.primary : theme.border,
+                  ? isDarkMode
+                    ? 'rgba(37, 99, 235, 0.2)'
+                    : 'rgba(37, 99, 235, 0.08)'
+                  : isDarkMode
+                  ? '#111827'
+                  : '#FFFFFF',
+                borderColor: isSelected
+                  ? '#38BDF8'
+                  : isDarkMode
+                  ? '#1F2937'
+                  : '#E2E8F0',
+                ...Platform.select({
+                  android: { elevation: isSelected ? 4 : isDarkMode ? 0 : 1 },
+                  ios: {
+                    shadowColor: isSelected ? '#2563EB' : '#000',
+                    shadowOffset: { width: 0, height: isSelected ? 3 : 1 },
+                    shadowOpacity: isSelected ? 0.28 : isDarkMode ? 0 : 0.05,
+                    shadowRadius: isSelected ? 8 : 3,
+                  },
+                }),
               },
             ]}>
-            <Icon name="map-marker-outline" size={20} color={isSelected ? theme.primary : theme.textSecondary} />
-            <Text
+            <View
               style={[
-                styles.countryName,
-                { color: isSelected ? theme.primary : theme.text },
+                styles.codeBadge,
+                {
+                  backgroundColor: isSelected
+                    ? '#2563EB'
+                    : isDarkMode
+                    ? `${accent}26`
+                    : `${accent}18`,
+                  borderColor: isSelected ? '#38BDF8' : `${accent}40`,
+                },
               ]}>
-              {item.name}
-            </Text>
-            {isSelected && (
-              <View
+              <Text
                 style={[
-                  styles.checkBadge,
-                  { backgroundColor: theme.primary },
+                  styles.codeText,
+                  { color: isSelected ? '#FFFFFF' : isDarkMode ? '#E2E8F0' : accent },
                 ]}>
-                <Icon name="check" size={12} color="#FFF" />
-              </View>
-            )}
+                {item.code.toUpperCase()}
+              </Text>
+            </View>
+
+            <View style={styles.textWrap}>
+              <Text
+                style={[
+                  styles.countryName,
+                  {
+                    color: isSelected
+                      ? isDarkMode
+                        ? '#FFFFFF'
+                        : '#1D4ED8'
+                      : theme.text,
+                    fontWeight: isSelected ? '700' : '600',
+                  },
+                ]}
+                numberOfLines={1}>
+                {item.name}
+              </Text>
+              <Text
+                style={[styles.langHint, { color: theme.textSecondary }]}
+                numberOfLines={1}>
+                {item.languages.slice(0, 2).join(' · ') || 'Global Region'}
+              </Text>
+            </View>
+
+            <View
+              style={[
+                styles.checkOuter,
+                {
+                  backgroundColor: isSelected ? '#2563EB' : 'transparent',
+                  borderColor: isSelected
+                    ? '#38BDF8'
+                    : isDarkMode
+                    ? '#334155'
+                    : '#CBD5E1',
+                },
+              ]}>
+              {isSelected && <Icon name="check" size={14} color="#FFFFFF" />}
+            </View>
           </TouchableOpacity>
         </Animated.View>
       );
     },
-    [selectedCountry, onSelect, theme],
+    [selectedCountry, onSelect, theme, isDarkMode],
   );
 
   const keyExtractor = useCallback((item: Country) => item.code, []);
 
   return (
     <View style={styles.container}>
-      {/* Header */}
-      <Animated.View
-        entering={FadeInUp.duration(500)}
-        style={styles.headerContainer}>
-        <View
-          style={[
-            styles.iconCircle,
-            { backgroundColor: theme.primary + '18' },
-          ]}>
-          <Icon name="earth" size={36} color={theme.primary} />
-        </View>
-        <Text style={[styles.title, { color: theme.text }]}>
-          Where are you from?
-        </Text>
-        <Text style={[styles.subtitle, { color: theme.textSecondary }]}>
-          Select your country to personalize your experience
-        </Text>
-      </Animated.View>
+      <StepHeader
+        badge="REGION"
+        icon="earth"
+        title="Where are you from?"
+        subtitle="We optimize server routing and local recommendations for your region."
+        accentStart="#06B6D4"
+        accentEnd="#2563EB"
+      />
 
-      {/* Search Bar */}
-      <Animated.View
-        entering={FadeInUp.delay(100).duration(500)}
+      <View
         style={[
           styles.searchBar,
-          { backgroundColor: theme.inputBg, borderColor: theme.border },
+          {
+            backgroundColor: isDarkMode ? '#0F172A' : '#FFFFFF',
+            borderColor: isDarkMode ? '#1E293B' : '#CBD5E1',
+          },
         ]}>
-        <Icon name="magnify" size={20} color={theme.textSecondary} />
+        <View
+          style={[
+            styles.searchIconWrap,
+            {
+              backgroundColor: isDarkMode
+                ? 'rgba(56, 189, 248, 0.14)'
+                : 'rgba(37, 99, 235, 0.08)',
+            },
+          ]}>
+          <Icon name="magnify" size={18} color={isDarkMode ? '#38BDF8' : '#2563EB'} />
+        </View>
         <TextInput
           style={[styles.searchInput, { color: theme.text }]}
-          placeholder="Search country..."
+          placeholder="Search country or code (e.g. US, IN)..."
           placeholderTextColor={theme.textSecondary}
           value={searchQuery}
           onChangeText={setSearchQuery}
           autoCorrect={false}
-          autoCapitalize="none"
+          returnKeyType="search"
         />
         {searchQuery.length > 0 && (
-          <TouchableOpacity onPress={() => setSearchQuery('')}>
+          <TouchableOpacity onPress={() => setSearchQuery('')} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
             <Icon name="close-circle" size={18} color={theme.textSecondary} />
           </TouchableOpacity>
         )}
-      </Animated.View>
+      </View>
 
-      {/* Country List */}
-      <Animated.View
-        entering={FadeInUp.delay(150).duration(500)}
-        style={styles.listContainer}>
-        <FlatList
-          data={filtered}
-          renderItem={renderItem}
-          keyExtractor={keyExtractor}
-          getItemLayout={getItemLayout}
-          showsVerticalScrollIndicator={false}
-          contentContainerStyle={styles.listContent}
-          keyboardShouldPersistTaps="handled"
-          ListEmptyComponent={
-            <View style={styles.emptyContainer}>
-              <Icon name="file-search-outline" size={40} color={theme.textSecondary} />
-              <Text style={[styles.emptyText, { color: theme.textSecondary }]}>
-                No country found
-              </Text>
-            </View>
-          }
-        />
-      </Animated.View>
-
-      
-      
+      <FlatList
+        data={filtered}
+        keyExtractor={keyExtractor}
+        renderItem={renderItem}
+        getItemLayout={getItemLayout}
+        showsVerticalScrollIndicator={false}
+        keyboardShouldPersistTaps="handled"
+        contentContainerStyle={styles.listContent}
+        ListEmptyComponent={
+          <View style={styles.emptyWrap}>
+            <Icon name="map-search-outline" size={36} color={theme.textSecondary} />
+            <Text style={[styles.emptyText, { color: theme.textSecondary }]}>
+              No countries match "{searchQuery}"
+            </Text>
+          </View>
+        }
+      />
     </View>
   );
 };
@@ -161,96 +228,86 @@ const CountryStep = ({ selectedCountry, onSelect }: CountryStepProps) => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-  },
-  headerContainer: {
-    alignItems: 'center',
     paddingHorizontal: spacing.lg,
-    paddingTop: spacing.lg,
-    paddingBottom: spacing.md,
-  },
-  iconCircle: {
-    width: 72,
-    height: 72,
-    borderRadius: 36,
-    justifyContent: 'center',
-    alignItems: 'center',
-    marginBottom: spacing.md,
-  },
-  headerEmoji: {
-    fontSize: 36,
-  },
-  title: {
-    fontSize: 24,
-    fontWeight: '800',
-    letterSpacing: -0.5,
-    textAlign: 'center',
-    marginBottom: 8,
-  },
-  subtitle: {
-    fontSize: 14,
-    fontWeight: '500',
-    textAlign: 'center',
-    lineHeight: 20,
+    paddingTop: spacing.md,
   },
   searchBar: {
     flexDirection: 'row',
     alignItems: 'center',
-    marginHorizontal: spacing.lg,
-    marginVertical: spacing.md,
-    paddingHorizontal: spacing.md,
-    paddingVertical: 12,
-    borderRadius: 14,
-    borderWidth: 1,
+    borderRadius: 16,
+    borderWidth: 1.5,
+    paddingHorizontal: 10,
+    height: 50,
+    marginBottom: spacing.sm + 4,
     gap: 10,
+  },
+  searchIconWrap: {
+    width: 30,
+    height: 30,
+    borderRadius: 10,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   searchInput: {
     flex: 1,
     fontSize: 15,
     fontWeight: '500',
-    padding: 0,
-  },
-  listContainer: {
-    flex: 1,
-    paddingHorizontal: spacing.lg,
+    paddingVertical: 0,
   },
   listContent: {
     paddingBottom: spacing.xl,
-    gap: 8,
+    gap: 9,
   },
-  countryItem: {
+  countryCard: {
     flexDirection: 'row',
     alignItems: 'center',
-    height: ITEM_HEIGHT,
-    paddingHorizontal: spacing.md,
-    borderRadius: 14,
-    borderWidth: 1,
+    paddingHorizontal: 12,
+    paddingVertical: 11,
+    borderRadius: 16,
+    borderWidth: 1.5,
     gap: 12,
+    minHeight: 61,
   },
-  flag: {
-    fontSize: 26,
+  codeBadge: {
+    width: 42,
+    height: 42,
+    borderRadius: 13,
+    borderWidth: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  codeText: {
+    fontSize: 13,
+    fontWeight: '800',
+    letterSpacing: 0.5,
+  },
+  textWrap: {
+    flex: 1,
+    gap: 2,
   },
   countryName: {
-    flex: 1,
     fontSize: 15,
-    fontWeight: '600',
   },
-  checkBadge: {
-    width: 22,
-    height: 22,
-    borderRadius: 11,
+  langHint: {
+    fontSize: 12,
+    fontWeight: '500',
+  },
+  checkOuter: {
+    width: 24,
+    height: 24,
+    borderRadius: 12,
+    borderWidth: 1.8,
+    alignItems: 'center',
     justifyContent: 'center',
-    alignItems: 'center',
   },
-  emptyContainer: {
+  emptyWrap: {
     alignItems: 'center',
-    paddingTop: spacing.xxl,
+    justifyContent: 'center',
+    paddingVertical: spacing.xl,
     gap: 8,
   },
-  emptyEmoji: {
-    fontSize: 40,
-  },
   emptyText: {
-    fontSize: 15,
+    fontSize: 14,
     fontWeight: '500',
   },
 });

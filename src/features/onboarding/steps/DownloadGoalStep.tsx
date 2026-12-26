@@ -1,8 +1,17 @@
 import React from 'react';
-import { View, Text, StyleSheet, TouchableOpacity, ScrollView, Platform } from 'react-native';
+import {
+  View,
+  Text,
+  StyleSheet,
+  TouchableOpacity,
+  ScrollView,
+  Platform,
+} from 'react-native';
+import Animated, { FadeInUp } from 'react-native-reanimated';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 import { useTheme } from '../../../theme/useTheme';
 import { spacing } from '../../../theme';
+import StepHeader from '../components/StepHeader';
 
 interface Props {
   selectedGoal: string;
@@ -10,42 +19,12 @@ interface Props {
 }
 
 const GOALS = [
-  {
-    id: 'Watch Offline',
-    title: 'Watch Offline',
-    subtitle: 'Flights, commute & no-signal moments',
-    icon: 'airplane',
-  },
-  {
-    id: 'Personal Vault',
-    title: 'Personal Vault',
-    subtitle: 'Keep favorites forever, neatly saved',
-    icon: 'package-variant-closed',
-  },
-  {
-    id: 'Share Faster',
-    title: 'Share Faster',
-    subtitle: 'Download once, send to friends easily',
-    icon: 'tray-arrow-up',
-  },
-  {
-    id: 'Create & Remix',
-    title: 'Create & Remix',
-    subtitle: 'Clips ready for edits and posts',
-    icon: 'magic-staff',
-  },
-  {
-    id: 'Learn Anytime',
-    title: 'Learn Anytime',
-    subtitle: 'Tutorials & courses on your schedule',
-    icon: 'school-outline',
-  },
-  {
-    id: 'Archive Backup',
-    title: 'Archive Backup',
-    subtitle: 'Protect videos before they disappear',
-    icon: 'cloud-outline',
-  },
+  { id: 'Watch Offline', title: 'Watch Offline', subtitle: 'Flights, commute & no-signal moments', icon: 'airplane', color: '#06B6D4' },
+  { id: 'Personal Vault', title: 'Personal Vault', subtitle: 'Keep favorites forever, neatly saved', icon: 'shield-lock-outline', color: '#2563EB' },
+  { id: 'Share Faster', title: 'Share Faster', subtitle: 'Download once, send to friends easily', icon: 'tray-arrow-up', color: '#6366F1' },
+  { id: 'Create & Remix', title: 'Create & Remix', subtitle: 'Clips ready for edits and social posts', icon: 'magic-staff', color: '#A855F7' },
+  { id: 'Learn Anytime', title: 'Learn Anytime', subtitle: 'Tutorials & courses on your schedule', icon: 'school-outline', color: '#10B981' },
+  { id: 'Archive Backup', title: 'Archive Backup', subtitle: 'Protect videos before they disappear', icon: 'cloud-outline', color: '#F59E0B' },
 ];
 
 const DownloadGoalStep = ({ selectedGoal, onSelect }: Props) => {
@@ -56,88 +35,94 @@ const DownloadGoalStep = ({ selectedGoal, onSelect }: Props) => {
       style={styles.scrollView}
       contentContainerStyle={styles.container}
       showsVerticalScrollIndicator={false}>
-      {/* Title & Subtitle */}
-      <Text style={[styles.title, { color: theme.text }]}>Your Download Goal</Text>
-      <Text style={[styles.subtitle, { color: theme.textSecondary }]}>
-        Tell us why you download — we'll tune tips and defaults around it.
-      </Text>
+      <StepHeader
+        badge="GOAL"
+        icon="target"
+        title="Your Download Goal"
+        subtitle="Tell us how you use saved videos so we can tune smart defaults."
+        accentStart="#06B6D4"
+        accentEnd="#2563EB"
+      />
 
-      {/* Goal Cards List */}
       <View style={styles.list}>
-        {GOALS.map(goal => {
+        {GOALS.map((goal, index) => {
           const isSelected = selectedGoal === goal.id;
-          const activeColor = isDarkMode ? '#38BDF8' : '#0284C7';
           return (
-            <TouchableOpacity
+            <Animated.View
               key={goal.id}
-              activeOpacity={0.8}
-              onPress={() => onSelect(goal.id)}
-              style={[
-                styles.itemCard,
-                {
-                  borderColor: isSelected
-                    ? activeColor
-                    : isDarkMode
-                    ? '#232332'
-                    : '#E2E8F0',
-                  backgroundColor: isSelected
-                    ? isDarkMode
-                      ? 'rgba(56, 189, 248, 0.1)'
-                      : 'rgba(2, 132, 199, 0.08)'
-                    : isDarkMode
-                    ? '#161622'
-                    : '#FFFFFF',
-                  ...Platform.select({
-                    android: { elevation: isSelected ? 3 : isDarkMode ? 0 : 1 },
-                    ios: {
-                      shadowColor: isSelected ? activeColor : '#000000',
-                      shadowOffset: { width: 0, height: 1 },
-                      shadowOpacity: isSelected ? 0.25 : isDarkMode ? 0 : 0.06,
-                      shadowRadius: isSelected ? 8 : 3,
+              entering={FadeInUp.delay(index * 45).duration(300)}>
+              <TouchableOpacity
+                activeOpacity={0.8}
+                onPress={() => onSelect(goal.id)}
+                style={[
+                  styles.itemCard,
+                  {
+                    borderColor: isSelected
+                      ? goal.color
+                      : isDarkMode
+                      ? '#1F2937'
+                      : '#E2E8F0',
+                    backgroundColor: isSelected
+                      ? isDarkMode
+                        ? `${goal.color}22`
+                        : `${goal.color}10`
+                      : isDarkMode
+                      ? '#111827'
+                      : '#FFFFFF',
+                    ...Platform.select({
+                      android: { elevation: isSelected ? 5 : isDarkMode ? 0 : 1 },
+                      ios: {
+                        shadowColor: isSelected ? goal.color : '#000',
+                        shadowOffset: { width: 0, height: isSelected ? 4 : 1 },
+                        shadowOpacity: isSelected ? 0.28 : isDarkMode ? 0 : 0.05,
+                        shadowRadius: isSelected ? 10 : 3,
+                      },
+                    }),
+                  },
+                ]}>
+                <View
+                  style={[
+                    styles.iconTile,
+                    {
+                      backgroundColor: isSelected
+                        ? goal.color
+                        : isDarkMode
+                        ? `${goal.color}22`
+                        : `${goal.color}14`,
                     },
-                  }),
-                },
-              ]}>
-              {/* Left Icon & Text */}
-              <View style={styles.leftCol}>
-                <View style={styles.iconBox}>
+                  ]}>
                   <Icon
                     name={goal.icon}
-                    size={24}
-                    color={isSelected ? activeColor : theme.textSecondary}
+                    size={22}
+                    color={isSelected ? '#FFFFFF' : goal.color}
                   />
                 </View>
-                <View style={styles.textCol}>
-                  <Text
-                    style={[
-                      styles.itemTitle,
-                      { color: theme.text },
-                      isSelected && { fontWeight: '800' },
-                    ]}>
+
+                <View style={styles.textWrap}>
+                  <Text style={[styles.itemTitle, { color: theme.text }]}>
                     {goal.title}
                   </Text>
-                  <Text style={[styles.itemSubtitle, { color: theme.textSecondary }]}>
+                  <Text style={[styles.itemSub, { color: theme.textSecondary }]}>
                     {goal.subtitle}
                   </Text>
                 </View>
-              </View>
 
-              {/* Right Radio Indicator */}
-              <View style={styles.radioBox}>
-                {isSelected ? (
-                  <View style={[styles.radioSelected, { backgroundColor: activeColor }]}>
-                    <Icon name="check" size={14} color="#FFFFFF" />
-                  </View>
-                ) : (
-                  <View
-                    style={[
-                      styles.radioUnselected,
-                      { borderColor: isDarkMode ? '#374151' : '#CBD5E1' },
-                    ]}
-                  />
-                )}
-              </View>
-            </TouchableOpacity>
+                <View
+                  style={[
+                    styles.checkOuter,
+                    {
+                      backgroundColor: isSelected ? goal.color : 'transparent',
+                      borderColor: isSelected
+                        ? goal.color
+                        : isDarkMode
+                        ? '#334155'
+                        : '#CBD5E1',
+                    },
+                  ]}>
+                  {isSelected && <Icon name="check" size={14} color="#FFFFFF" />}
+                </View>
+              </TouchableOpacity>
+            </Animated.View>
           );
         })}
       </View>
@@ -152,70 +137,46 @@ const styles = StyleSheet.create({
   container: {
     paddingHorizontal: spacing.lg,
     paddingTop: spacing.md,
-    paddingBottom: spacing.xxl,
-  },
-  title: {
-    fontSize: 26,
-    fontWeight: '800',
-    letterSpacing: -0.3,
-    marginBottom: 8,
-  },
-  subtitle: {
-    fontSize: 14,
-    lineHeight: 20,
-    marginBottom: 20,
+    paddingBottom: spacing.xl,
   },
   list: {
-    gap: 12,
+    gap: 10,
   },
   itemCard: {
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingVertical: 16,
-    paddingHorizontal: 16,
+    padding: 13,
     borderRadius: 18,
-    borderWidth: 1.5,
+    borderWidth: 1.8,
+    gap: 13,
   },
-  leftCol: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 14,
-    flex: 1,
-    paddingRight: 10,
-  },
-  iconBox: {
-    width: 32,
+  iconTile: {
+    width: 46,
+    height: 46,
+    borderRadius: 14,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  textCol: {
+  textWrap: {
     flex: 1,
+    gap: 2,
   },
   itemTitle: {
-    fontSize: 16,
-    fontWeight: '700',
-    marginBottom: 3,
+    fontSize: 15.5,
+    fontWeight: '800',
+    letterSpacing: -0.2,
   },
-  itemSubtitle: {
-    fontSize: 13,
-    lineHeight: 17,
+  itemSub: {
+    fontSize: 12,
+    fontWeight: '500',
   },
-  radioBox: {
-    marginLeft: 8,
-  },
-  radioSelected: {
-    width: 22,
-    height: 22,
-    borderRadius: 11,
+  checkOuter: {
+    width: 24,
+    height: 24,
+    borderRadius: 12,
+    borderWidth: 1.8,
     alignItems: 'center',
     justifyContent: 'center',
-  },
-  radioUnselected: {
-    width: 22,
-    height: 22,
-    borderRadius: 11,
-    borderWidth: 1.5,
   },
 });
 

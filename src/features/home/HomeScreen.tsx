@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+﻿import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   View,
   Text,
@@ -203,7 +203,7 @@ const HomeScreen = () => {
         {/* Header */}
         <View style={styles.header}>
           <Text style={[styles.appTitle, { color: theme.text }]}>
-            Privet Video Downloder
+            Fast video downloader
           </Text>
           <View style={styles.headerActions}>
             <TouchableOpacity

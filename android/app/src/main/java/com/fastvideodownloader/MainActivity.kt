@@ -1,4 +1,4 @@
-package com.xvddownloaderplayer
+package com.fastvideodownloader
 
 import android.content.BroadcastReceiver
 import android.content.Context
@@ -56,7 +56,7 @@ class MainActivity : ReactActivity() {
    * Returns the name of the main component registered from JavaScript. This is used to schedule
    * rendering of the component.
    */
-  override fun getMainComponentName(): String = "XVDDownloaderPlayer"
+  override fun getMainComponentName(): String = "FastVideoDownloader"
 
   /**
    * Returns the instance of the [ReactActivityDelegate]. We use [DefaultReactActivityDelegate]

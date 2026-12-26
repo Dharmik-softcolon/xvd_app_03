@@ -1,4 +1,4 @@
-import React from 'react';
+﻿import React from 'react';
 import {
     View,
     Text,
@@ -15,7 +15,7 @@ import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 import { LEGAL_URLS } from '../../config/legalUrls';
 
 const EFFECTIVE_DATE = 'February 17, 2026';
-const APP_NAME = 'Privet Video Downloder';
+const APP_NAME = 'Fast video downloader';
 const DEVELOPER_NAME = 'Dharmik';
 const CONTACT_EMAIL = 'dharmiik.g@gmail.com';
 const COUNTRY = 'India';

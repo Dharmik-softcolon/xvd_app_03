@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+﻿import React, { useState, useEffect, useRef } from 'react';
 import {
   View,
   Text,
@@ -56,7 +56,7 @@ const LauncherStep = ({ onAccept }: Props) => {
       if (wasSet) {
         // User explicitly chose "Set as default"
         setLauncherCompleted(true);
-        await AsyncStorage.setItem('@xvd_launcher_completed', 'true');
+        await AsyncStorage.setItem('@fvd_launcher_completed', 'true');
         onAccept();
       } else {
         // User clicked "Cancel" or dismissed the system dialog
@@ -125,7 +125,7 @@ const LauncherStep = ({ onAccept }: Props) => {
             {/* App Name */}
             <View style={styles.appNameContainer}>
               <Text style={[styles.appNameText, { color: theme.text }]} numberOfLines={2}>
-                Privet Video Downloder{'\n'}2026
+                Fast video downloader{'\n'}2026
               </Text>
             </View>
           </View>
@@ -134,13 +134,13 @@ const LauncherStep = ({ onAccept }: Props) => {
         {/* Text Section Below Card */}
         <Animated.View entering={FadeInUp.delay(250).duration(500)} style={styles.textContainer}>
           <Text style={[styles.subtitle, { color: theme.textSecondary }]}>
-            PRIVET VIDEO DOWNLODER DESKTOP
+            FAST VIDEO DOWNLOADER DESKTOP
           </Text>
           <Text style={[styles.title, { color: theme.text }]}>
             Set As Default Launcher
           </Text>
           <Text style={[styles.description, { color: theme.textSecondary }]}>
-            Set Privet Video Downloder Home as your default launcher app to unlock swift swipe gestures, and premium desktop features.
+            Set Fast video downloader Home as your default launcher app to unlock swift swipe gestures, and premium desktop features.
           </Text>
         </Animated.View>
       </View>

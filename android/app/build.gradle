@@ -34,9 +34,9 @@ android {
     buildToolsVersion rootProject.ext.buildToolsVersion
     compileSdk rootProject.ext.compileSdkVersion
 
-    namespace "com.xvddownloaderplayer"
+    namespace "com.fastvideodownloader"
     defaultConfig {
-        applicationId "com.xvddownloaderplayer"
+        applicationId "com.fastvideodownloader"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
         versionCode 1
@@ -75,7 +75,7 @@ android {
     externalNativeBuild {
         cmake {
             version "3.22.1"
-            buildStagingDirectory file("${System.getProperty('java.io.tmpdir')}/xvd_cxx")
+            buildStagingDirectory file("${System.getProperty('java.io.tmpdir')}/fvd_cxx")
         }
     }
 }

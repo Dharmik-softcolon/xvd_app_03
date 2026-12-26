@@ -1,4 +1,4 @@
-import React, { useState, useRef, useCallback } from 'react';
+﻿import React, { useState, useRef, useCallback } from 'react';
 import {
   View,
   Text,
@@ -20,7 +20,7 @@ const { width: SCREEN_WIDTH } = Dimensions.get('window');
 const ONBOARDING_SLIDES = [
   {
     id: '1',
-    title: 'Welcome to Privet Video Downloder',
+    title: 'Welcome to Fast video downloader',
     description: 'The fastest and easiest way to download your favorite videos.',
     icon: 'rocket-launch-outline',
   },

@@ -1,4 +1,4 @@
-import ReactNativeBlobUtil from 'react-native-blob-util';
+﻿import ReactNativeBlobUtil from 'react-native-blob-util';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import type { DownloadedVideo, VideoPlatform } from '../types/video';
 import {
@@ -8,7 +8,7 @@ import {
   sanitizeFileName,
 } from './videoParser';
 
-const DOWNLOADS_KEY = '@xvd_downloads';
+const DOWNLOADS_KEY = '@fvd_downloads';
 
 const dirs = ReactNativeBlobUtil.fs.dirs;
 
@@ -27,7 +27,7 @@ async function saveDownloads(downloads: DownloadedVideo[]): Promise<void> {
 }
 
 export function getDownloadDirectory(): string {
-  return `${dirs.DocumentDir}/XVDDownloads`;
+  return `${dirs.DocumentDir}/FVDDownloads`;
 }
 
 export async function ensureDownloadDir(): Promise<string> {

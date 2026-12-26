@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+﻿import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
   View,
   Text,
@@ -421,7 +421,7 @@ const SearchScreen = () => {
               Play the video first to download
             </Text>
             <Text style={[styles.noMediaSub, { color: theme.textSecondary }]}>
-              Download button will be available only when Privet Video Downloder detects the videos. <Text style={styles.noMediaHighlight}>Please play the video first</Text> to help detecting videos.
+              Download button will be available only when Fast video downloader detects the videos. <Text style={styles.noMediaHighlight}>Please play the video first</Text> to help detecting videos.
             </Text>
             
             <TouchableOpacity

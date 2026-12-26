@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+﻿import React, { useEffect, useState } from 'react';
 import {
   View,
   Text,
@@ -74,7 +74,7 @@ const LOADING_MESSAGES = [
   'Initializing...',
   'Loading video engine...',
   'Almost ready...',
-  'Setting up Privet Video Downloder...',
+  'Setting up Fast video downloader...',
 ];
 
 // Animated SVG Background Component
@@ -534,8 +534,8 @@ const SplashScreen: React.FC<SplashScreenProps> = ({ onFinish }) => {
         {/* App Title */}
         <Animated.View style={[styles.titleSection, titleStyle]}>
           <Text style={[styles.appName, { color: theme.text }]}>
-            Privet Video
-            <Text style={{ color: theme.primary }}> Downloder</Text>
+            Fast video
+            <Text style={{ color: theme.primary }}> downloader</Text>
           </Text>
         </Animated.View>
 
@@ -626,7 +626,7 @@ const SplashScreen: React.FC<SplashScreenProps> = ({ onFinish }) => {
 
         {/* Copyright */}
         <Text style={[styles.copyright, { color: theme.textMuted + '80' }]}>
-          © 2026 Privet Video Downloder. All rights reserved.
+          © 2026 Fast video downloader. All rights reserved.
         </Text>
       </Animated.View>
     </Animated.View>

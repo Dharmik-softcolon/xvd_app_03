@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+﻿import React, { useState } from 'react';
 import {
   View,
   Text,
@@ -132,7 +132,7 @@ const SettingsScreen = () => {
             resizeMode="contain"
           />
           <Text style={[styles.logoTitle, { color: theme.text }]}>
-            Privet Video Downloder
+            Fast video downloader
           </Text>
           <Text style={[styles.logoSubtitle, { color: theme.textSecondary }]}>
             Settings & Preferences

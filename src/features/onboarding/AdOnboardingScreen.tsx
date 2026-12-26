@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+﻿import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   View,
   Text,
@@ -308,11 +308,11 @@ const AdOnboardingScreen = ({ navigation, route }: Props) => {
   const handleFinish = useCallback(async () => {
     try {
       await Promise.all([
-        AsyncStorage.setItem('@xvd_profile_name', profileName),
-        AsyncStorage.setItem('@xvd_age_range', selectedAgeRange),
-        AsyncStorage.setItem('@xvd_media_interests', JSON.stringify(selectedMediaInterests)),
-        AsyncStorage.setItem('@xvd_download_goal', selectedDownloadGoal),
-        AsyncStorage.setItem('@xvd_streaming_favourites', JSON.stringify(selectedStreamingFavourites)),
+        AsyncStorage.setItem('@fvd_profile_name', profileName),
+        AsyncStorage.setItem('@fvd_age_range', selectedAgeRange),
+        AsyncStorage.setItem('@fvd_media_interests', JSON.stringify(selectedMediaInterests)),
+        AsyncStorage.setItem('@fvd_download_goal', selectedDownloadGoal),
+        AsyncStorage.setItem('@fvd_streaming_favourites', JSON.stringify(selectedStreamingFavourites)),
       ]);
     } catch (e) {
       // safe fallback
@@ -393,7 +393,7 @@ const AdOnboardingScreen = ({ navigation, route }: Props) => {
   // User proceeds from LauncherStep (after setting default launcher) -> directly move to next step
   const handleLauncherAccept = useCallback(() => {
     setLauncherCompleted(true);
-    AsyncStorage.setItem('@xvd_launcher_completed', 'true').catch(() => {});
+    AsyncStorage.setItem('@fvd_launcher_completed', 'true').catch(() => {});
 
     // If user had already completed onboarding in a previous session, immediately take them to Main
     if (useStore.getState().hasCompletedOnboarding) {

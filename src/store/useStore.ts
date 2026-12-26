@@ -1,13 +1,13 @@
-import { create } from 'zustand';
+﻿import { create } from 'zustand';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { getDeviceIdSync } from '../utils/deviceId';
 import type { BrowserTab, DownloadedVideo } from '../types/video';
 import { getDownloads } from '../services/downloadService';
 import { checkIsDefaultLauncher } from '../utils/launcherManager';
 
-const ONBOARDING_KEY = '@xvd_onboarding_complete';
-const COUNTRY_KEY = '@xvd_selected_country';
-const LANGUAGE_KEY = '@xvd_selected_language';
+const ONBOARDING_KEY = '@fvd_onboarding_complete';
+const COUNTRY_KEY = '@fvd_selected_country';
+const LANGUAGE_KEY = '@fvd_selected_language';
 
 export interface HistoryItem {
   id: string;
@@ -242,7 +242,7 @@ export const useStore = create<AppState>()((set, get) => ({
   selectedLanguage: null,
   setLauncherCompleted: (completed: boolean) => {
     set({ isLauncherCompleted: completed });
-    AsyncStorage.setItem('@xvd_launcher_completed', completed ? 'true' : 'false').catch(err =>
+    AsyncStorage.setItem('@fvd_launcher_completed', completed ? 'true' : 'false').catch(err =>
       console.warn('[Store] Failed to persist launcher state:', err),
     );
   },
@@ -255,7 +255,7 @@ export const useStore = create<AppState>()((set, get) => ({
     Promise.all([
       AsyncStorage.setItem(COUNTRY_KEY, country ?? ''),
       AsyncStorage.setItem(LANGUAGE_KEY, language ?? ''),
-      AsyncStorage.setItem('@xvd_onboarding_completed', 'true'),
+      AsyncStorage.setItem('@fvd_onboarding_completed', 'true'),
     ]).catch(err =>
       console.warn('[Store] Failed to persist onboarding state:', err),
     );
@@ -265,7 +265,7 @@ export const useStore = create<AppState>()((set, get) => ({
       const [country, language, onboardingDone, isDefault] = await Promise.all([
         AsyncStorage.getItem(COUNTRY_KEY),
         AsyncStorage.getItem(LANGUAGE_KEY),
-        AsyncStorage.getItem('@xvd_onboarding_completed'),
+        AsyncStorage.getItem('@fvd_onboarding_completed'),
         checkIsDefaultLauncher(),
       ]);
       set({

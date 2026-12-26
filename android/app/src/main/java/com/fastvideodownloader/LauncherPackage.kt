@@ -1,4 +1,4 @@
-package com.xvddownloaderplayer
+package com.fastvideodownloader
 
 import com.facebook.react.ReactPackage
 import com.facebook.react.bridge.NativeModule
